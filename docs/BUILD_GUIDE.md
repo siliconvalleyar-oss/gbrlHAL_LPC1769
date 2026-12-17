@@ -1,71 +1,71 @@
-# Build Guide - GRBLHAL LPC176x
+# Guía de compilación - GRBLHAL LPC176x
 
-## Project Structure
+## Estructura del proyecto
 
 ```
 LPC176x/
-├── Debug/           <- Build output directory
-├── src/            <- Source files
-│   ├── main.c      <- Entry point
-│   ├── driver.c    <- Hardware driver
-│   ├── grbl/       <- GRBL core
-│   ├── lpc_chip_175x_6x/  <- NXP LPCOpen library
-│   └── boards/     <- Board pin mappings
-├── linkscripts/    <- Linker script templates
-└── Debug/makefile  <- Eclipse CDT generated makefile
+├── Debug/           <- Directorio de salida del build
+├── src/            <- Archivos fuente
+│   ├── main.c      <- Punto de entrada
+│   ├── driver.c    <- Driver de hardware
+│   ├── grbl/       <- Núcleo GRBL
+│   ├── lpc_chip_175x_6x/  <- Biblioteca LPCOpen de NXP
+│   └── boards/     <- Mapeos de pines de la placa
+├── linkscripts/    <- Plantillas de scripts del enlazador
+└── Debug/makefile  <- Makefile generado por Eclipse CDT
 ```
 
-## Build Commands
+## Comandos de compilación
 
-### Clean Build
+### Compilación limpia
 ```bash
 make clean
 make -j4 all
 ```
 
-### Verbose Output
-Add `V=1` to see compiler commands:
+### Salida detallada
+Añada `V=1` para ver los comandos del compilador:
 ```bash
 make V=1 all
 ```
 
-### Incremental Build
+### Compilación incremental
 ```bash
 make all
 ```
 
-## Build Artifacts
+## Artefactos de compilación
 
-| File | Description |
+| Archivo | Descripción |
 |------|-------------|
-| `GRBL Driver LPC176x.axf` | ELF binary with debug info (~2.4 MB) |
-| `GRBL Driver LPC176x.map` | Memory map file |
-| `GRBL Driver LPC176x.bin` | Binary for flashing (~278 KB) |
+| `GRBL Driver LPC176x.axf` | Binario ELF con información de depuración (~2.4 MB) |
+| `GRBL Driver LPC176x.map` | Archivo de mapa de memoria |
+| `GRBL Driver LPC176x.bin` | Binario para flashear (~278 KB) |
 
-## Compiler Flags
+## Flags del compilador
 
-The Makefile uses:
-- `-mcpu=cortex-m3` - Cortex-M3 core
-- `-mthumb` - Thumb-2 instruction set
-- `-DCORE_M3` - Core macro
-- `-D__LPC17XX__` - LPC17xx part
-- `-D__CODE_RED` - Code Red memory model
-- `-D__NEWLIB__` - Newlib C library
-- `-D__USE_LPCOPEN` - LPCOpen library usage
-- `-gdwarf-4` - Debug info level 4
+El Makefile usa:
+- `-mcpu=cortex-m3` - Núcleo Cortex-M3
+- `-mthumb` - Conjunto de instrucciones Thumb-2
+- `-DCORE_M3` - Macro del núcleo
+- `-D__LPC17XX__` - Parte LPC17xx
+- `-D__CODE_RED` - Modelo de memoria Code Red
+- `-D__NEWLIB__` - Biblioteca C Newlib
+- `-D__USE_LPCOPEN` - Uso de biblioteca LPCOpen
+- `-gdwarf-4` - Nivel de información de depuración 4
 
-## Linker Script
+## Script de enlazado
 
-Default linker script: `GRBL_Driver_LPC176x_Debug.ld`
+Script de enlazador por defecto: `GRBL_Driver_LPC176x_Debug.ld`
 
-Memory regions:
-- `MFlash512` - 512 KB flash (44% used at default config)
-- `RamLoc32` - 32 KB SRAM (47% used)
-- `RamAHB32` - 32 KB AHB SRAM (0% used)
+Regiones de memoria:
+- `MFlash512` - 512 KB flash (44% usado en configuración por defecto)
+- `RamLoc32` - 32 KB SRAM (47% usado)
+- `RamAHB32` - 32 KB SRAM AHB (0% usado)
 
-## Troubleshooting Build Issues
+## Solución de problemas de compilación
 
-### Missing `libcr_newlib_nohost.a`
+### Falta `libcr_newlib_nohost.a`
 ```bash
 # Fix: recreate symlink
 cd src/lpc_chip_175x_6x/libs/
@@ -74,21 +74,21 @@ ln -s /usr/local/mcuxpressoide-*/tools/arm-none-eabi/lib/thumb/v7-m/nofp/libcr_n
       libcr_newlib_nohost.a
 ```
 
-### `chip.h` Conflict
+### Conflicto de `chip.h`
 ```bash
-# If real chip.h exists in LPCOpen, remove the stub
+# Si el chip.h real existe en LPCOpen, elimina el stub
 rm src/chip.h
-# Or keep it if LPCOpen headers are incomplete
+# O si los headers de LPCOpen son incompletos, manten el stub en src/
 ```
 
-### Unknown Type Errors
-Ensure all LPCOpen headers are present:
+### Errores de tipo desconocido
+Asegúrese de que todos los headers de LPCOpen estén presentes:
 ```bash
 ls src/lpc_chip_175x_6x/inc/*.h
 ```
 
-## Post-Build Steps (Manual)
+## Pasos posteriores a la compilación (manuales)
 
-1. Generate .bin: `arm-none-eabi-objcopy -O binary axf bin`
-2. Verify .bin size: should be ~278 KB (not 2.4 MB with debug)
-3. Check hex dump: `xxd -l 16 firmware.bin`
+1. Generar .bin: `arm-none-eabi-objcopy -O binary axf bin`
+2. Verificar tamaño .bin: debería ser ~278 KB (no 2.4 MB con debug)
+3. Verificar volcado hexadecimal: `xxd -l 16 firmware.bin`

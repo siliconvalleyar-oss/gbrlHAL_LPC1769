@@ -1,138 +1,138 @@
-# Hardware Overview - GRBLHAL LPC176x
+# Descripción de hardware - GRBLHAL LPC176x
 
-## Microcontroller: NXP LPC1769
+## Microcontrolador: NXP LPC1769
 
-### Core Specification
+### Especificación del núcleo
 - **CPU**: ARM Cortex-M3 (rev r0)
-- **Architecture**: ARMv7-M
-- **Max Frequency**: 120 MHz (with PLL)
+- **Arquitectura**: ARMv7-M
+- **Frecuencia máxima**: 120 MHz (con PLL)
 - **Flash**: 512 KB
 - **SRAM**: 64 KB (32 KB AHB + 32 KB SRAM)
-- **Vector Table**: Offsetable up to 1 MB
+- **Tabla de vectores**: Desplazable hasta 1 MB
 
-### Clock System
-- **External Crystal**: 12 MHz (Smoothieboard default)
-- **PLL Output**: 480 MHz (system) / 96 MHz (peripheral)
-- **USB PLL**: 480 MHz for USB full-speed
-- **RTC Oscillator**: 32.768 kHz (optional)
+### Sistema de reloj
+- **Cristal externo**: 12 MHz (por defecto Smoothieboard)
+- **Salida PLL**: 480 MHz (sistema) / 96 MHz (periférico)
+- **PLL USB**: 480 MHz para USB full-speed
+- **Oscilador RTC**: 32.768 kHz (opcional)
 
-### Power Consumption
-- Typical: ~150 mA at 120 MHz
-- Sleep modes available (deep power-down)
-- Regulated 3.3V supply required
+### Consumo de energía
+- Typical: ~150 mA a 120 MHz
+- Modos de sueño disponibles (apagado profundo)
+- Alimentación regulada a 3.3V requerida
 
-## Memory Map
+## Mapa de memoria
 
 ```
-0x0000_0000 - 0x0007_FFFF  : Boot ROM (not usable)
+0x0000_0000 - 0x0007_FFFF  : Boot ROM (no usable)
 0x0008_0000 - 0x0008_7FFF  : Reserved
 0x1000_0000 - 0x1000_7FFF  : SRAM (64 KB total)
 0x1000_8000 - 0x1000_BFFF  : Reserved
-0x1000_C000 - 0x1000_CFFF  : Peripheral SROM (not usable)
-0x4000_0000 - 0x4000_FFFF  : APB0 Peripherals (Timer0-3, UART0-3, etc.)
-0x4001_0000 - 0x4001_FFFF  : APB1 Peripherals (SSP0-2, ADC, DAC, etc.)
-0x4002_0000 - 0x4002_FFFF  : APB2 Peripherals (GPIO, GPIOINT, IOCON, etc.)
-0x4004_0000 - 0x4004_FFFF  : CAN1 and CAN2
+0x1000_C000 - 0x1000_CFFF  : Peripheral SROM (no usable)
+0x4000_0000 - 0x4000_FFFF  : Periféricos APB0 (Timer0-3, UART0-3, etc.)
+0x4001_0000 - 0x4001_FFFF  : Periféricos APB1 (SSP0-2, ADC, DAC, etc.)
+0x4002_0000 - 0x4002_FFFF  : Periféricos APB2 (GPIO, GPIOINT, IOCON, etc.)
+0x4004_0000 - 0x4004_FFFF  : CAN1 y CAN2
 0x4005_0000 - 0x4005_FFFF  : I2C1, I2C2
-0x4008_0000 - 0x4008_FFFF  : FMC (Flexible Memory Controller)
-0x400C_0000 - 0x400C_FFFF  : Not used
+0x4008_0000 - 0x4008_FFFF  : FMC (Controlador de memoria flexible)
+0x400C_0000 - 0x400C_FFFF  : No usado
 0x5000_0000 - 0x5000_FFFF  : ENET (Ethernet), GPDMA, USB
 ```
 
-## GPIO Ports (LPC1769)
+## Puertos GPIO (LPC1769)
 
-| Port | Pins | Typical Use |
-|------|------|-------------|
-| **GPIO0** | 32 pins | Stepper step/direction, limits, probes |
-| **GPIO1** | 32 pins | Usually reserved/I2C (P0.27, P0.28) |
-| **GPIO2** | 32 pins | Stepper enables, spindle, coolant |
-| **GPIO3** | 32 pins | Aux inputs (probe, reset, feed hold, etc.) |
-| **GPIO4** | 32 pins | Aux outputs, UARTs |
+| Puerto | Pines | Uso típico |
+|--------|-------|------------|
+| **GPIO0** | 32 pines | Stepper step/direction, limits, probes |
+| **GPIO1** | 32 pines | Generalmente reservado/I2C (P0.27, P0.28) |
+| **GPIO2** | 32 pines | Stepper enables, spindle, coolant |
+| **GPIO3** | 32 pines | Entradas auxiliares (probe, reset, feed hold, etc.) |
+| **GPIO4** | 32 pines | Salidas auxiliares, UARTs |
 
-### Critical Pin Notes
-- **P0.27, P0.28**: Dedicated I2C SDA/SCL, no pull-up/down
-- **P0.29, P0.30**: Must have same direction for USB operation
-- **P0.0-P0.1**: USB D+/D- (hardware USB)
+### Notas críticas de pines
+- **P0.27, P0.28**: Pines I2C dedicados SDA/SCL, sin pull-up/down
+- **P0.29, P0.30**: Deben tener la misma dirección para operación USB
+- **P0.0-P0.1**: USB D+/D- (USB hardware)
 
-### On-Board Peripherals ( Typical Config )
-- **UART0**: Console/debug (usually)
-- **UART2**: Primary serial port (GRBL coms)
-- **UART3**: Auxiliary serial
+### Periféricos On-Board (Config típica)
+- **UART0**: Console/debug (usualmente)
+- **UART2**: Puerto serial principal (GRBL coms)
+- **UART3**: Serial auxiliar
 - **I2C0**: EEPROM/FRAM, keypad
-- **SSP0**: SD card SPI interface
-- **SSP1**: Optional SPI devices
-- **PWM1**: Spindle speed control
-- **TIMER0-3**: Stepper timing, step pulses
+- **SSP0**: Interfaz SPI SD card
+- **SSP1**: Dispositivos SPI opcionales
+- **PWM1**: Control de velocidad del spindle
+- **TIMER0-3**: Timing del stepper, pulsos step
 
-## Board Mapping Examples
+## Ejemplos de mapping de placa
 
 ### Bigtreetech SKR 1.3/1.4 Turbo
-- Based on: Re-ARM form factor (LPC1768/1769)
-- Stepper drivers: A4988 or TMC2209
+- Basado en: Form factor Re-ARM (LPC1768/1769)
+- Drivers de stepper: A4988 o TMC2209
 - SD card: On-board
-- LCD: Optional 12864
+- LCD: Opcional 12864
 - Coolant/Flood/Mist: 2 outputs
-- Probe: Aux input pin
+- Probe: Pin de entrada auxili
 
 ### RAMPS 1.6 on Re-ARM
-- Based on: Arduino Mega pin mapping
-- Stepper drivers: A4988
+- Basado en: Mapeo de pines Arduino Mega
+- Drivers de stepper: A4988
 - SD card: On-board (SPI)
-- Endstops: All axes + Z max
+- Endstops: Todos los ejes + Z max
 - Probe: Aux input 1
-- UART: Primary serial
+- UART: Serial principal
 
-### Generic Configuration
-- Uses `generic_map.h`
-- Step pins on same port (usually GPIO0)
-- Direction pins on same port (usually GPIO0)
-- Limits on same port (usually GPIO0)
-- Flexible, requires board-specific config
+### Configuración Genérica
+- Usa `generic_map.h`
+- Pines step en mismo puerto (usualmente GPIO0)
+- Pines direction en mismo puerto (usualmente GPIO0)
+- Limits en mismo puerto (usualmente GPIO0)
+- Flexible, requiere config específica de placa
 
-## Debug & Serial
+## Depuración & Serial
 
-### UART Configuration
-- **UART2**: Default GRBL serial port
-- **Baud rate**: 115200 (default)
-- **Pins**: P0.02 (TX), P0.03 (RX) - alternate function
+### Configuración UART
+- **UART2**: Puerto serial por defecto de GRBL
+- **Baud rate**: 115200 (por defecto)
+- **Pines**: P0.02 (TX), P0.03 (RX) - función alternada
 
-### Debug Interfaces
-- **SWD**: Serial-Wire Debug (2 pins: SWDIO, SWCLK)
-- **J-Link**: Segger compatible
+### Interfaces de depuración
+- **SWD**: Serial-Wire Debug (2 pines: SWDIO, SWCLK)
+- **J-Link**: Compatible Segger
 - **OpenOCD**: CMSIS-DAP, J-Link, ULINK
 
 ### USB CDC
-- Enabled via `USB_SERIAL_CDC` define in `my_machine.h`
-- Appears as virtual COM port
-- Uses UART0 or dedicated USB peripheral
+- Habilitado mediante define `USB_SERIAL_CDC` en `my_machine.h`
+- Aparece como COM virtual
+- Usa UART0 o periférico USB dedicado
 
-## Power Supply Requirements
+## Requisitos de alimentación
 
-### Minimum
-- 3.3V DC on VCC pin
-- Ground connection
-- Stable supply (ripple < 50 mV)
+### Mínimo
+- 3.3V DC en pin VCC
+- Conexión a tierra
+- Suministro estable (ripple < 50 mV)
 
-### Recommended
-- 5V input with on-board LDO to 3.3V
-- or direct 3.3V supply
-- Decoupling caps: 10 µF + 0.1 µF near VCC
+### Recomendado
+- Entrada 5V con LDO onboard a 3.3V
+- o suministro directo a 3.3V
+- Capacitores de desacoplamiento: 10 µF + 0.1 µF cerca de VCC
 
-## Reset Circuit
-- **NRST**: Active-low reset
-- **10 kΩ pull-up** to VCC (internal or external)
-- **External pushbutton** for manual reset
-- **Power-on reset** configured via hardware
+## Circuito de reset
+- **NRST**: Reset activo bajo
+- **10 kΩ pull-up** a VCC (intero o externo)
+- **Botón externo** para reset manual
+- **Reset por encendido** configurado por hardware
 
-## Jumper/Configuration Options
+## Jumpers/ Opciones de configuración
 
-| Jumper | Position | Function |
+| Jumper | Posición | Función |
 |--------|----------|----------|
-| XTAL_SEL | 12 MHz | External crystal selection |
-| BOOT_MODE | 0 | Boot from flash (normal) |
-| BOOT_MODE | 1 | Boot from SRAM/ISP (debug) |
+| XTAL_SEL | 12 MHz | Selección cristal externo |
+| BOOT_MODE | 0 | Boot desde flash (normal) |
+| BOOT_MODE | 1 | Boot desde SRAM/ISP (debug) |
 
-## Temperature Range
-- Operating: -40°C to +85°C (commercial)
-- -40°C to +105°C (extended)
-- LPC1769 junction temp: monitor via software if needed
+## Rango de temperatura
+- Operación: -40°C a +85°C (comercial)
+- -40°C a +105°C (extendido)
+- Temperatura de junction LPC1769: monitorear vía software si es necesario

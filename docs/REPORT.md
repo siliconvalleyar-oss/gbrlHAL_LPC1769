@@ -25,7 +25,7 @@ El firmware GRBL para LPC176x no compilaba desde la consola con `arm-none-eabi-g
    - El enlazador fallaba con: `cannot find libcr_newlib_nohost.a`
    - Se creó un enlace simbólico en `src/lpc_chip_175x_6x/libs/` apuntando a la librería instalada con MCUXpresso:
      ```
-     libcr_newlib_nohost.a -> /usr/local/mcuxpressoide-25.6.136/ide/plugins/.../tools/arm-none-eabi/lib/thumb/v8-m.main+dp/softfp/libcr_newlib_nohost.a
+     libcr_newlib_nohost.a -> /usr/local/mcuxpressoide-25.6.136/ide/plugins/.../tools/arm-none-eabi/lib/thumb/v7-m/nofp/libcr_newlib_nohost.a
      ```
 
 5. **Estructura de compilación existente**
@@ -46,5 +46,7 @@ Ejecutar desde `/mnt/disk/src/desktop_src/CNC_Firmware/LPC176x/Debug/`
 
 ### Para generar .bin (para programar via DFU-bootloader)
 ```bash
-arm-none-eabi-objcopy -O binary GRBL\ Driver\ LPC176x.axf GRBL\ Driver\ LPC176x.bin
+arm-none-eabi-objcopy -O binary \
+  "GRBL Driver LPC176x.axf" \
+  "GRBL Driver LPC176x.bin"
 ```
